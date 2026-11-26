@@ -39,7 +39,7 @@ plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2
 plt.title('Actual vs Predicted Salaries')
 plt.xlabel('Actual Salary ($)')
 plt.ylabel('Predicted Salary ($)')
-plt.savefig('salary_prediction_results.png')
+plt.savefig('salary_prediction_results.png', bbox_inches='tight')
 
 # 6. Specific Prediction (using NumPy)
 custom_input = pd.DataFrame(np.zeros((1, len(X.columns))), columns=X.columns)
