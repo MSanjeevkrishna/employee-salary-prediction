@@ -1,7 +1,6 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.preprocessing import LabelEncoder
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score
@@ -18,9 +17,8 @@ df['education_level'] = df['education_level'].map(edu_map)
 df['company_size'] = df['company_size'].map(size_map)
 df['remote_work'] = df['remote_work'].map(remote_map)
 
-le = LabelEncoder()
-for col in ['job_title', 'industry', 'location']:
-    df[col] = le.fit_transform(df[col])
+# One-hot encode the columns that have no natural order
+df = pd.get_dummies(df, columns=['job_title', 'industry', 'location'], dtype=int)
 
 # 3. Split the Data
 X = df.drop('salary', axis=1)
@@ -43,9 +41,15 @@ plt.xlabel('Actual Salary ($)')
 plt.ylabel('Predicted Salary ($)')
 plt.savefig('salary_prediction_results.png')
 
-# 6. Specific Prediction (using Numpy)
-feature_names = X.columns
-custom_input = pd.DataFrame(np.array([[0, 5, 4, 10, 4, 3, 4, 2, 1]]), columns=feature_names)
+# 6. Specific Prediction (using NumPy)
+custom_input = pd.DataFrame(np.zeros((1, len(X.columns))), columns=X.columns)
+employee = {
+    'experience_years': 5, 'education_level': edu_map['Master'], 'skills_count': 10,
+    'company_size': size_map['Medium'], 'remote_work': remote_map['Hybrid'], 'certifications': 1,
+    'job_title_Data Scientist': 1, 'industry_Technology': 1, 'location_India': 1
+}
+for column, value in employee.items():
+    custom_input[column] = value
 final_pred = model.predict(custom_input)
 
 print(f"\nPredicted Salary for new employee: ${final_pred[0]:,.2f}")
